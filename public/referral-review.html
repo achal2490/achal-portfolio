@@ -1,52 +1,64 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Underwriting IQ · Referral review</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Underwriting IQ · Follow an AI investigation</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#102f3a;font:16px/1.5 system-ui}main,header>div{max-width:1060px;margin:auto;padding:26px 5%}
-header{background:#102f3a;color:white}header b{color:#86e2c6}h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:24px 0 12px;letter-spacing:-.04em}
-h2{font-size:23px;margin:6px 0 16px;line-height:1.2}p{margin:10px 0}small,summary{font-weight:650}summary{cursor:pointer}
-section,details{background:white;border:1px solid #d5e0de;border-radius:16px;padding:22px;margin:16px 0}
-.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}button{font:inherit;border:1px solid #aebfbd;border-radius:9px;padding:9px 14px;cursor:pointer;background:white;color:inherit;margin:4px 4px 4px 0}
-button[aria-pressed=true],button:hover{background:#096459;color:white}strong{font-size:34px;display:block;letter-spacing:-.04em}
-.bar{height:13px;border-radius:5px;background:#dce6e4;margin:8px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:#128071}
-label{display:block;padding:13px;background:#eef4f2;border-radius:8px;cursor:pointer}input{accent-color:#096459}
-#decision{border-left:4px solid #128071;padding-left:14px;margin-top:18px}#decision.block{border-color:#c77118;color:#864514}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid #dae4e2}details{overflow:auto}
-@media(max-width:720px){.grid{display:block}main{padding-top:14px}section{padding:16px}}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#142f40;font:16px/1.5 system-ui,sans-serif}
+header{background:#102e3d;color:white}nav,main{max-width:1060px;margin:auto;padding:20px 4%}nav,.row,.flow{display:flex;align-items:center;justify-content:space-between;gap:12px}nav b{font-size:20px}a{color:#a6efd4;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2{letter-spacing:-.04em;line-height:1.12;margin:10px 0 14px}h1{font-size:clamp(30px,4.4vw,47px)}h2{font-size:clamp(23px,3vw,30px)}p{max-width:760px;margin:10px 0 16px}
+small,.tag{font-weight:700;color:#096553;text-transform:uppercase;letter-spacing:1.1px;font-size:12px}
+button{color:#17394a;background:white;border:1px solid #afc5c6;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;padding:10px 14px}button:hover,button[aria-pressed=true]{background:#def4ec;border-color:#0b7965}.primary{background:#096552;color:white}.primary:hover{color:#094639}
+.flow{gap:6px;margin:18px 0}.flow button{flex:1;padding:13px 3px;min-width:0;font-size:15px}.flow span{display:block;font-weight:400;font-size:13px}.flow button[aria-current=step]{background:#123a49;color:white;border-color:#123a49;box-shadow:inset 0 -4px #51c99e}.flow i{color:#397769;font-style:normal}
+article,details{background:white;border:1px solid #d5e0dc;border-radius:15px;padding:22px;margin:14px 0}article{padding:clamp(18px,3vw,32px)}.result,label{display:block;background:#e6f4ee;padding:15px;border-radius:9px;margin:14px 0}.warn{background:#fff1d9;color:#724108}.muted,footer{font-size:14px;color:#516875}summary,label{cursor:pointer}summary{font-weight:650}details{overflow:auto;padding:16px}article details{padding:10px 0;border:none}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:9px;border-bottom:1px solid #dbe3e1}.choices{display:flex;gap:8px;flex-wrap:wrap}.row{flex-wrap:wrap}.rule{margin-top:22px}button:disabled{opacity:.5;cursor:default}
+@media(max-width:740px){.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.flow i,.flow span{display:none}.flow button{font-size:clamp(10px,2.6vw,14px);padding:13px 0;border-radius:6px}.flow button:before{content:attr(data-step);display:block;font-size:12px}nav{font-size:13px}nav b{font-size:16px}button{font-size:14px}main{padding-top:14px}}
 </style>
-<header><div><b>Underwriting IQ</b>　/　Chief Underwriter workspace
-<h1>Which referrals deserve a second look?</h1>
-<p>Synthetic history · 1,000 applications · Recorded experiment, no live inference</p></div></header>
-<main>
-<small>01　Explore a recurring referral found by the deterministic screen</small>
-<div id="choices"></div>
-<div class="grid">
-<section><small>02　Trace the evidence</small><div id="facts"></div></section>
-<section><small>03　Test a policy constraint</small>
-<h2>Should this enter review?</h2>
-<label><input type="checkbox" id="policy"> Simulate a policy requiring manual review for this entire group</label>
-<div id="decision" aria-live="polite"></div>
-<p>No rule changes are made. Only the Chief Underwriter can authorise further action.</p></section>
-</div>
-<details open><summary>Compare investigation methods · seed 417</summary>
-<table><thead><tr><th>Method</th><th>Found / 2</th><th>False positives</th><th>Tools</th><th>Seconds</th></tr></thead><tbody id="results"></tbody></table>
-<p id="note"></p><small>Two designed opportunities and three negative controls. Tool counts include verification. Scripted runs simulate an agent. Local inference has no API fee. Hardware and energy costs are unknown.</small></details>
-<details><summary>How the estimate works</summary><p>737 of 972 eligible applications were automated. We exclude 28 without eligible outcomes. The estimate assumes every isolated final-standard case would become automatic, holding eligibility constant. Historical outcomes cannot explain the original decisions or establish safety. No amended rule was replayed.</p></details>
-</main>
+<header><nav><b>Underwriting IQ</b><a href="/achal-portfolio/underwriting-iq">← Case study</a></nav></header>
+<main><small>Interactive replay · 1,000 synthetic applications</small>
+<h1>Which referrals could we avoid?</h1>
+<p>When applicants choose “Other”, an underwriter reviews their answer. Follow three AI roles as they look for an answer that might deserve its own questionnaire option.</p>
+<div class="choices" id="briefs"><button onclick="choose(0)">Investigate the busiest rule</button><button onclick="choose(1)">Focus on recreational activity</button></div>
+<p class="muted">Two recorded local Qwen3 4B runs. LangGraph passes evidence between the roles in a fixed order. No AI runs in your browser.</p>
+<div class="flow" id="flow" aria-label="Investigation steps"></div>
+<article id="card" aria-live="polite"></article>
+<details><summary>Ask about the evidence · recorded data</summary>
+<p class="muted">Explore the selected group using saved counts. These answers update when you switch briefs.</p>
+<div class="choices" id="topics"></div><div class="result" id="answer" aria-live="polite"></div></details>
+<details><summary>Did three AI roles improve discovery?</summary>
+<p>The deterministic scan found both designed opportunities in 1.12 seconds. Each AI investigation was limited to one group and found one verified opportunity. Neither AI approach demonstrated better coverage.</p>
+<table><thead><tr><th>Method / brief</th><th>Found</th><th>Tools</th><th>Tokens</th><th>Seconds</th></tr></thead><tbody id="scores"></tbody></table>
+<p class="muted">One trial per brief on the same history. All returned findings passed count and reference checks. No false positives or execution failures in these five runs. The earlier unrestricted Qwen run timed out at 180 seconds. Local inference incurred no API fees. Energy costs were not measured.</p></details>
+<footer>Historical illustration only · Chief Underwriter review required · No customer data or rule deployment</footer></main>
 <script>
-const data={"items": [{"name": "Ground-level inventory checks", "count": 71, "single": {"missing": 3, "postpone": 1, "rated": 1, "standard": 48}}, {"name": "Guided hill walking", "count": 33, "single": {"missing": 3, "standard": 16}}], "rows": [["Deterministic", 2, 0, 33, 0.56], ["Scripted", 1, 0, 13, 0.252], ["Qwen agent", "\u2014", "\u2014", 0, 180.053]], "note": "Qwen timed out before its first tool call. Its discovery quality is unknown. In a separate 8.941 s test with five preselected cohorts, Qwen chose all five. Three were false positives. We kept the deterministic evidence checks."}, el=id=>document.getElementById(id);
-let index=0;
-function render(){
- const f=data.items[index], s=f.single, n=Object.values(s).reduce((a,b)=>a+b,0), blocked=el('policy').checked;
- el('choices').innerHTML=data.items.map((x,i)=>'<button aria-pressed="'+(i===index)+'">'+x.name+'</button>').join('');
- [...el('choices').children].forEach((b,i)=>b.onclick=()=>{index=i;render();el('choices').children[i].focus()});
- el('facts').innerHTML='<h2>'+f.name+'</h2><p>Other → free text → manual referral</p>'+
- [[f.count,'matching referrals'],[n,'with only this trigger'],[s.standard,'with only this trigger and a standard decision']].map(([v,t])=>'<b>'+v+'</b> '+t+'<div class="bar"><i style="width:'+100*v/f.count+'%"></i></div>').join('')+
- '<b>Excluded from the estimate</b><p>'+(f.count-n)+' overlapping referrals. Among isolated cases, '+Object.entries(s).filter(([k])=>k!=='standard').map(([k,v])=>v+' '+k).join(', ')+'.</p>';
- el('decision').className=blocked?'block':'';
- el('decision').innerHTML=blocked?'<b>Blocked by simulated policy</b><strong>0 eligible</strong>Keep all referrals manual. Historical consistency cannot override policy. Escalate the conflict to the Chief Underwriter.':'<b>Policy alignment unknown</b><strong>+'+(100*s.standard/972).toFixed(2)+' pp</strong>Historical upper bound on straight-through processing (STP), from 75.82%.<p>Review a dedicated option for this declaration. Retain manual handling for ambiguous or overlapping risks. Investigate exceptions and replay before approval.</p>';
+const data={"runs": [{"title": "Ground-level inventory checks", "trace": [{"choice": "search occupation (140 referrals)", "seconds": 18.084, "options": ["search occupation (140 referrals)", "search activity (78 referrals)", "search heights (20 referrals)", "search cover_ratio (17 referrals)"]}, {"choice": "group 1 (71 cases)", "seconds": 6.911, "options": ["group 1 (71 cases)", "group 2 (32 cases)", "group 3 (23 cases)", "group 4 (14 cases)", "group 5 (12 cases)"]}, {"choice": "submit", "seconds": 6.216, "options": ["submit", "block", "abstain"]}], "counts": {"missing": 3, "postpone": 1, "rated": 1, "standard": 48}, "n": 53, "total": 71, "pp": 4.94, "extra": {"activity": 13, "cover_ratio": 3, "cardiac": 1, "diabetes": 1, "residence": 1}}, {"title": "Guided hill walking", "trace": [{"choice": "search activity (78 referrals)", "seconds": 7.0, "options": ["search occupation (140 referrals)", "search activity (78 referrals)", "search heights (20 referrals)", "search cover_ratio (17 referrals)"]}, {"choice": "group 1 (33 cases)", "seconds": 5.966, "options": ["group 1 (33 cases)", "group 2 (31 cases)", "group 3 (13 cases)"]}, {"choice": "submit", "seconds": 6.102, "options": ["submit", "block", "abstain"]}], "counts": {"missing": 3, "standard": 16}, "n": 19, "total": 33, "pp": 1.65, "extra": {"occupation": 12, "neurology": 1, "residence": 1}}], "scores": [{"mode": "Baseline", "brief": "all", "status": "completed", "seconds": 1.12, "tokens": 0, "calls": 33, "correct": 2, "missed": 0, "fp": 0, "verified": 2, "rules": ["occupation", "activity"], "failure": 0}, {"mode": "Team", "brief": "volume", "status": "completed", "seconds": 31.67, "tokens": 275, "calls": 12, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["occupation"], "failure": 0}, {"mode": "Single", "brief": "volume", "status": "completed", "seconds": 30.52, "tokens": 719, "calls": 13, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["occupation"], "failure": 0}, {"mode": "Team", "brief": "activity", "status": "completed", "seconds": 19.42, "tokens": 250, "calls": 12, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["activity"], "failure": 0}, {"mode": "Single", "brief": "activity", "status": "completed", "seconds": 26.23, "tokens": 705, "calls": 13, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["activity"], "failure": 0}]},el=id=>document.getElementById(id);
+const roles=['Supervisor','Analyst','Reviewer','Verifier','You'],jobs=['Choose rule','Check outcomes','Assess policy','Verify numbers','Decide next step'];
+let idx=0,step=0,topic=0,blocked=false,decision='';
+function choose(i){idx=i;step=0;blocked=false;decision='';render()}
+function move(i){step=i;render();if(el('flow').getBoundingClientRect().top<0)el('flow').scrollIntoView()}
+function question(i){topic=i;renderAnswer()}
+function renderAnswer(){
+ const r=data.runs[idx],s=r.counts;
+ el('topics').innerHTML=['Other triggers','Missing outcomes','Exceptions'].map((q,i)=>'<button aria-pressed="'+(i===topic)+'" onclick="question('+i+')">'+q+'</button>').join('');
+ el('answer').textContent=r.title+' · '+[r.total-r.n+' cases had other triggers. Counts can overlap. '+Object.entries(r.extra).map(([k,v])=>k.replaceAll('_',' ')+' ('+v+')').join(', ')+'.',s.missing+' of '+r.n+' isolated cases lack a final decision. Reasons are unknown. These cases are excluded.',(s.rated?'One rated and one postponed decision were excluded.':'All completed isolated cases received standard terms.')+' Final decisions alone cannot establish why.'][topic]
 }
-el('policy').onchange=render;render();
-el('results').innerHTML=data.rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
-el('note').textContent=data.note;
+function policy(v){blocked=v;decision='';render();el('policy').focus()}
+function decide(d){decision=d;render()}
+function render(){
+ const r=data.runs[idx],s=r.counts,done=r.n-s.missing,t=r.trace[step];
+ [...el('briefs').children].forEach((b,i)=>b.setAttribute('aria-pressed',idx===i));
+ el('flow').innerHTML=roles.map((name,i)=>'<button data-step="'+(i+1)+'" aria-current="'+(step===i?'step':'false')+'" onclick="move('+i+')">'+name+'<span>'+jobs[i]+'</span></button>').join('<i aria-hidden="true">→</i>');
+ const stages=[
+ ['Where should we look?',idx?'You asked for recreational activity. The supervisor selected activity with 78 referrals, even though occupation had 140.':'The supervisor selected occupation with 140 referrals, the highest count. Recreational activity had 78.', 'The analyst receives the selected category and searches for repeated answers.'],
+ ['Which answer keeps coming up?','The analyst chose the largest anonymous group. The data tool matched it to “'+r.title+'” across '+r.total+' referrals.',(r.total-r.n)+' had other triggers. Of the '+r.n+' remaining cases, '+s.missing+' lacked outcomes. '+s.standard+' of '+done+' completed cases received standard terms.'],
+ ['Should this pattern go forward?','The reviewer received the isolated outcomes, overlap count and referral rule summary. The recorded policy allowed expert review.','Qwen chose to submit “'+r.title+'” for verification. It could also block the proposal or abstain.'],
+ ['Do the numbers hold up?','Software rechecked the rule path, outcomes and overlaps. The text question led to manual review by default. Only isolated standard outcomes count toward this estimate.',s.standard+' possible conversions ÷ 972 eligible applications = up to +'+r.pp+' percentage points of straight-through processing. This assumes every selected case converts. No new rule was tested.'],
+ ['Would you test a new option?','Consider adding “'+r.title+'” as a dedicated answer. Keep ambiguous answers and other risk triggers on their existing paths.','Current path: Other → free text → manual review. Proposed test: dedicated answer → eligibility checks → manual review for exceptions.']];
+ const [q,body,result]=stages[step];
+ el('card').innerHTML='<small>Step '+(step+1)+' of 5 · '+roles[step]+' · '+(t?'Recorded AI choice · '+t.seconds+' s':step===3?'Software check':'Simulated review')+'</small><h2>'+q+'</h2><p>'+body+'</p><div class="result">'+result+'</div>'+
+ (t?'<details><summary>What could Qwen choose?</summary>'+t.options.map(x=>'<div>'+(x===t.choice?'✓ <b>'+x+'</b>':'○ '+x)+'</div>').join('')+'</details>':'')+
+ (step===4?'<label><input id="policy" type="checkbox" '+(blocked?'checked':'')+' onchange="policy(this.checked)"> Simulate mandatory manual review</label>'+(blocked?'<p class="result warn">Blocked by policy. Keep manual review for every case.</p>':'<div class="choices"><button onclick="decide(1)">Request historical testing</button><button onclick="decide(2)">Reject proposal</button></div>')+(decision?'<p>'+(decision===1?'Testing requested.':'Proposal rejected.')+' Simulation only. No rules changed.</p>':''):'')+
+ '<div class="row rule"><button '+(step?'':'disabled')+' onclick="move('+(step-1)+')">← Back</button><button class="primary" onclick="move('+((step+1)%5)+')">'+(step===4?'Replay from start':'Next · '+roles[step+1]+' →')+'</button></div>';
+ renderAnswer()
+}
+el('scores').innerHTML=data.scores.map(r=>'<tr><td>'+r.mode+' / '+r.brief+'</td><td>'+r.correct+'/2</td><td>'+r.calls+'</td><td>'+r.tokens+'</td><td>'+r.seconds+'</td></tr>').join('');
+render()
 </script></html>
