@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Underwriting IQ · Referral review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#102f3a;font:16px/1.5 system-ui}main,header>div{max-width:1060px;margin:auto;padding:26px 5%}
+header{background:#102f3a;color:white}header b{color:#86e2c6}h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:24px 0 12px;letter-spacing:-.04em}
+h2{font-size:23px;margin:6px 0 16px;line-height:1.2}p{margin:10px 0}small,summary{font-weight:650}summary{cursor:pointer}
+section,details{background:white;border:1px solid #d5e0de;border-radius:16px;padding:22px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}button{font:inherit;border:1px solid #aebfbd;border-radius:9px;padding:9px 14px;cursor:pointer;background:white;color:inherit;margin:4px 4px 4px 0}
+button[aria-pressed=true],button:hover{background:#096459;color:white}strong{font-size:34px;display:block;letter-spacing:-.04em}
+.bar{height:13px;border-radius:5px;background:#dce6e4;margin:8px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:#128071}
+label{display:block;padding:13px;background:#eef4f2;border-radius:8px;cursor:pointer}input{accent-color:#096459}
+#decision{border-left:4px solid #128071;padding-left:14px;margin-top:18px}#decision.block{border-color:#c77118;color:#864514}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid #dae4e2}details{overflow:auto}
+@media(max-width:720px){.grid{display:block}main{padding-top:14px}section{padding:16px}}
+</style>
+<header><div><b>Underwriting IQ</b>　/　Chief Underwriter workspace
+<h1>Which referrals deserve a second look?</h1>
+<p>Synthetic history · 1,000 applications · Recorded experiment, no live inference</p></div></header>
+<main>
+<small>01　Explore a recurring referral found by the deterministic screen</small>
+<div id="choices"></div>
+<div class="grid">
+<section><small>02　Trace the evidence</small><div id="facts"></div></section>
+<section><small>03　Test a policy constraint</small>
+<h2>Should this enter review?</h2>
+<label><input type="checkbox" id="policy"> Simulate a policy requiring manual review for this entire group</label>
+<div id="decision" aria-live="polite"></div>
+<p>No rule changes are made. Only the Chief Underwriter can authorise further action.</p></section>
+</div>
+<details open><summary>Compare investigation methods · seed 417</summary>
+<table><thead><tr><th>Method</th><th>Found / 2</th><th>False positives</th><th>Tools</th><th>Seconds</th></tr></thead><tbody id="results"></tbody></table>
+<p id="note"></p><small>Two designed opportunities and three negative controls. Tool counts include verification. Scripted runs simulate an agent. Local inference has no API fee. Hardware and energy costs are unknown.</small></details>
+<details><summary>How the estimate works</summary><p>737 of 972 eligible applications were automated. We exclude 28 without eligible outcomes. The estimate assumes every isolated final-standard case would become automatic, holding eligibility constant. Historical outcomes cannot explain the original decisions or establish safety. No amended rule was replayed.</p></details>
+</main>
+<script>
+const data={"items": [{"name": "Ground-level inventory checks", "count": 71, "single": {"missing": 3, "postpone": 1, "rated": 1, "standard": 48}}, {"name": "Guided hill walking", "count": 33, "single": {"missing": 3, "standard": 16}}], "rows": [["Deterministic", 2, 0, 33, 0.56], ["Scripted", 1, 0, 13, 0.252], ["Qwen agent", "\u2014", "\u2014", 0, 180.053]], "note": "Qwen timed out before its first tool call. Its discovery quality is unknown. In a separate 8.941 s test with five preselected cohorts, Qwen chose all five. Three were false positives. We kept the deterministic evidence checks."}, el=id=>document.getElementById(id);
+let index=0;
+function render(){
+ const f=data.items[index], s=f.single, n=Object.values(s).reduce((a,b)=>a+b,0), blocked=el('policy').checked;
+ el('choices').innerHTML=data.items.map((x,i)=>'<button aria-pressed="'+(i===index)+'">'+x.name+'</button>').join('');
+ [...el('choices').children].forEach((b,i)=>b.onclick=()=>{index=i;render();el('choices').children[i].focus()});
+ el('facts').innerHTML='<h2>'+f.name+'</h2><p>Other → free text → manual referral</p>'+
+ [[f.count,'matching referrals'],[n,'with only this trigger'],[s.standard,'with only this trigger and a standard decision']].map(([v,t])=>'<b>'+v+'</b> '+t+'<div class="bar"><i style="width:'+100*v/f.count+'%"></i></div>').join('')+
+ '<b>Excluded from the estimate</b><p>'+(f.count-n)+' overlapping referrals. Among isolated cases, '+Object.entries(s).filter(([k])=>k!=='standard').map(([k,v])=>v+' '+k).join(', ')+'.</p>';
+ el('decision').className=blocked?'block':'';
+ el('decision').innerHTML=blocked?'<b>Blocked by simulated policy</b><strong>0 eligible</strong>Keep all referrals manual. Historical consistency cannot override policy. Escalate the conflict to the Chief Underwriter.':'<b>Policy alignment unknown</b><strong>+'+(100*s.standard/972).toFixed(2)+' pp</strong>Historical upper bound on straight-through processing (STP), from 75.82%.<p>Review a dedicated option for this declaration. Retain manual handling for ambiguous or overlapping risks. Investigate exceptions and replay before approval.</p>';
+}
+el('policy').onchange=render;render();
+el('results').innerHTML=data.rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+el('note').textContent=data.note;
+</script></html>
