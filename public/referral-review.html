@@ -11,16 +11,31 @@ button{color:#17394a;background:white;border:1px solid #afc5c6;border-radius:10p
 .flow{gap:6px;margin:18px 0}.flow button{flex:1;padding:13px 3px;min-width:0;font-size:15px}.flow span{display:block;font-weight:400;font-size:13px}.flow button[aria-current=step]{background:#123a49;color:white;border-color:#123a49;box-shadow:inset 0 -4px #51c99e}.flow i{color:#397769;font-style:normal}
 article,details{background:white;border:1px solid #d5e0dc;border-radius:15px;padding:22px;margin:14px 0}article{padding:clamp(18px,3vw,32px)}.result,label{display:block;background:#e6f4ee;padding:15px;border-radius:9px;margin:14px 0}.warn{background:#fff1d9;color:#724108}.muted,footer{font-size:14px;color:#516875}summary,label{cursor:pointer}summary{font-weight:650}details{overflow:auto;padding:16px}article details{padding:10px 0;border:none}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:9px;border-bottom:1px solid #dbe3e1}.choices{display:flex;gap:8px;flex-wrap:wrap}.row{flex-wrap:wrap}.rule{margin-top:22px}button:disabled{opacity:.5;cursor:default}
 @media(max-width:740px){.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.flow i,.flow span{display:none}.flow button{font-size:clamp(10px,2.6vw,14px);padding:13px 0;border-radius:6px}.flow button:before{content:attr(data-step);display:block;font-size:12px}nav{font-size:13px}nav b{font-size:16px}button{font-size:14px}main{padding-top:14px}}
+
+nav{padding-block:12px}main{padding-top:14px}h1{font-size:clamp(25px,3vw,36px);margin:5px 0 8px}
+.flow{margin:12px 0}.flow button{padding:10px 0;transition:background .3s}.flow button.past{background:#e2f2ea;color:#136752;border-color:#accfc2}
+.flow button[aria-current=step]+i{color:#08704e;font-weight:bold}
+#player{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#player button,select,#briefs button{padding:7px 12px;font-size:14px}select{font:inherit;font-size:14px;border:1px solid #afc5c6;background:white;border-radius:9px;color:#17394a}
+#play{min-width:100px}#state{font-size:13px;font-weight:600;color:#126557;margin-right:auto}
+article{position:relative;overflow:hidden;padding:18px 24px;margin-top:10px}#meter{position:absolute;inset:0 0 auto;height:4px;background:#d9ebe5}#fill{height:100%;background:#119c78;transform-origin:left}
+h2{font-size:clamp(21px,2.4vw,27px);margin:5px 0 12px}
+.beat{display:grid;grid-template-columns:145px 1fr;gap:14px;align-items:center;padding:11px 14px;border-radius:8px;line-height:1.42;border-left:3px solid transparent;transition:background .25s}
+.beat b{color:#346173;font-size:14px}.beat.active{background:#e3f5ef;border-color:#0f866a}.beat.active b{color:#09614f}.beat.future{color:#657986}.beat.future span{font-size:14px}
+article details{margin-bottom:0;padding:4px 0;font-size:14px}.rule{margin-top:12px}
+#briefs button{flex:0 1 auto}#briefs{margin-top:12px}
+@media(max-width:740px){article{padding:15px}.beat{grid-template-columns:1fr;gap:3px;padding:8px 10px;font-size:14px}.flow button{font-size:clamp(9px,2.6vw,14px)}#briefs button{flex:1;padding:6px 3px;font-size:13px}#player{gap:5px}#player button,select{padding:7px 8px;font-size:13px}#state{width:100%}#play{min-width:85px}.rule button{padding:8px}main{padding:12px 3%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<header><nav><b>Underwriting IQ</b><a href="/achal-portfolio/underwriting-iq">← Case study</a></nav></header>
-<main><small>Interactive replay · 1,000 synthetic applications</small>
+<header><nav><b>Underwriting IQ</b><a href="https://achal2490.github.io/achal-portfolio/underwriting-iq">← Case study</a></nav></header>
+<main><small>Recorded AI replay · 1,000 synthetic applications</small>
 <h1>Which referrals could we avoid?</h1>
-<p>When applicants choose “Other”, an underwriter reviews their answer. Follow three AI roles as they look for an answer that might deserve its own questionnaire option.</p>
-<div class="choices" id="briefs"><button onclick="choose(0)">Investigate the busiest rule</button><button onclick="choose(1)">Focus on recreational activity</button></div>
-<p class="muted">Two recorded local Qwen3 4B runs. LangGraph passes evidence between the roles in a fixed order. No AI runs in your browser.</p>
+<div class="muted">Three AI roles investigate recurring answers sent for manual review. You decide what to test.</div>
+<div class="choices" id="briefs"><button onclick="choose(0)">Busiest rule</button><button onclick="choose(1)">Recreational activity</button></div>
 <div class="flow" id="flow" aria-label="Investigation steps"></div>
+<div id="player"><span id="state"></span><button class="primary" id="play" onclick="toggle()">Pause</button><button onclick="choose(idx)">↻ Restart</button><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
 <article id="card" aria-live="polite"></article>
-<details><summary>Ask about the evidence · recorded data</summary>
+<p class="muted">Two local Qwen3 4B runs, replayed at a reading pace. LangGraph fixes the handoff order. No model or API runs here.</p><details><summary>Ask about the evidence · recorded data</summary>
 <p class="muted">Explore the selected group using saved counts. These answers update when you switch briefs.</p>
 <div class="choices" id="topics"></div><div class="result" id="answer" aria-live="polite"></div></details>
 <details><summary>Did three AI roles improve discovery?</summary>
@@ -32,9 +47,34 @@ article,details{background:white;border:1px solid #d5e0dc;border-radius:15px;pad
 const data={"runs": [{"title": "Ground-level inventory checks", "trace": [{"choice": "search occupation (140 referrals)", "seconds": 18.084, "options": ["search occupation (140 referrals)", "search activity (78 referrals)", "search heights (20 referrals)", "search cover_ratio (17 referrals)"]}, {"choice": "group 1 (71 cases)", "seconds": 6.911, "options": ["group 1 (71 cases)", "group 2 (32 cases)", "group 3 (23 cases)", "group 4 (14 cases)", "group 5 (12 cases)"]}, {"choice": "submit", "seconds": 6.216, "options": ["submit", "block", "abstain"]}], "counts": {"missing": 3, "postpone": 1, "rated": 1, "standard": 48}, "n": 53, "total": 71, "pp": 4.94, "extra": {"activity": 13, "cover_ratio": 3, "cardiac": 1, "diabetes": 1, "residence": 1}}, {"title": "Guided hill walking", "trace": [{"choice": "search activity (78 referrals)", "seconds": 7.0, "options": ["search occupation (140 referrals)", "search activity (78 referrals)", "search heights (20 referrals)", "search cover_ratio (17 referrals)"]}, {"choice": "group 1 (33 cases)", "seconds": 5.966, "options": ["group 1 (33 cases)", "group 2 (31 cases)", "group 3 (13 cases)"]}, {"choice": "submit", "seconds": 6.102, "options": ["submit", "block", "abstain"]}], "counts": {"missing": 3, "standard": 16}, "n": 19, "total": 33, "pp": 1.65, "extra": {"occupation": 12, "neurology": 1, "residence": 1}}], "scores": [{"mode": "Baseline", "brief": "all", "status": "completed", "seconds": 1.12, "tokens": 0, "calls": 33, "correct": 2, "missed": 0, "fp": 0, "verified": 2, "rules": ["occupation", "activity"], "failure": 0}, {"mode": "Team", "brief": "volume", "status": "completed", "seconds": 31.67, "tokens": 275, "calls": 12, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["occupation"], "failure": 0}, {"mode": "Single", "brief": "volume", "status": "completed", "seconds": 30.52, "tokens": 719, "calls": 13, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["occupation"], "failure": 0}, {"mode": "Team", "brief": "activity", "status": "completed", "seconds": 19.42, "tokens": 250, "calls": 12, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["activity"], "failure": 0}, {"mode": "Single", "brief": "activity", "status": "completed", "seconds": 26.23, "tokens": 705, "calls": 13, "correct": 1, "missed": 1, "fp": 0, "verified": 1, "rules": ["activity"], "failure": 0}]},el=id=>document.getElementById(id);
 const roles=['Supervisor','Analyst','Reviewer','Verifier','You'],jobs=['Choose rule','Check outcomes','Assess policy','Verify numbers','Decide next step'];
 let idx=0,step=0,topic=0,blocked=false,decision='';
-function choose(i){idx=i;step=0;blocked=false;decision='';render()}
-function move(i){step=i;render();if(el('flow').getBoundingClientRect().top<0)el('flow').scrollIntoView()}
-function question(i){topic=i;renderAnswer()}
+let playing=true,elapsed=0,phase=0,last=performance.now();
+const duration=14000;
+function choose(i){idx=i;step=0;elapsed=phase=0;blocked=false;decision='';playing=true;last=performance.now();render()}
+function move(i){playing=false;step=i;elapsed=duration;phase=2;render()}
+function toggle(){
+ if(step===4)return choose(idx);
+ if(!playing&&elapsed>=duration){step++;phase=elapsed=0;playing=step<4;render()}
+ else playing=!playing;
+ last=performance.now();paint()
+}
+function pause(){playing=false;paint()}
+function paint(){
+ el('play').hidden=step===4;el('play').textContent=step===4?'Replay':playing?'Ⅱ Pause':'▶ Resume';
+ el('player').querySelector?.('button:nth-of-type(2)')?.toggleAttribute('hidden',step===4);el('state').textContent=step===4?'Your decision · replay stopped':(playing?'Playing':'Paused')+' · '+roles[step]+' · '+(step+1)+'/5';
+ el('fill').style.transform='scaleX('+(step===4?1:elapsed/duration)+')';
+}
+function tick(){
+ const now=performance.now(),dt=now-last;last=now;
+ if(!playing||document.hidden)return;
+ elapsed+=Math.min(300,dt)*Number(el('speed').value);
+ if(elapsed>=duration){step++;elapsed=phase=0;if(step===4)playing=false;render();return}
+ const p=elapsed<3500?0:elapsed<9000?1:2;
+ if(p!==phase){phase=p;reveal()}
+ paint()
+}
+document.addEventListener('visibilitychange',()=>last=performance.now());
+document.addEventListener('toggle',e=>{if(e.target.open)pause()},true);
+function question(i){pause();topic=i;renderAnswer()}
 function renderAnswer(){
  const r=data.runs[idx],s=r.counts;
  el('topics').innerHTML=['Other triggers','Missing outcomes','Exceptions'].map((q,i)=>'<button aria-pressed="'+(i===topic)+'" onclick="question('+i+')">'+q+'</button>').join('');
@@ -45,20 +85,27 @@ function decide(d){decision=d;render()}
 function render(){
  const r=data.runs[idx],s=r.counts,done=r.n-s.missing,t=r.trace[step];
  [...el('briefs').children].forEach((b,i)=>b.setAttribute('aria-pressed',idx===i));
- el('flow').innerHTML=roles.map((name,i)=>'<button data-step="'+(i+1)+'" aria-current="'+(step===i?'step':'false')+'" onclick="move('+i+')">'+name+'<span>'+jobs[i]+'</span></button>').join('<i aria-hidden="true">→</i>');
+ el('flow').innerHTML=roles.map((name,i)=>'<button class="'+(i<step?'past':'')+'" data-step="'+(i+1)+'" aria-current="'+(step===i?'step':'false')+'" onclick="move('+i+')">'+name+'<span>'+jobs[i]+'</span></button>').join('<i aria-hidden="true">→</i>');
  const stages=[
- ['Where should we look?',idx?'You asked for recreational activity. The supervisor selected activity with 78 referrals, even though occupation had 140.':'The supervisor selected occupation with 140 referrals, the highest count. Recreational activity had 78.', 'The analyst receives the selected category and searches for repeated answers.'],
- ['Which answer keeps coming up?','The analyst chose the largest anonymous group. The data tool matched it to “'+r.title+'” across '+r.total+' referrals.',(r.total-r.n)+' had other triggers. Of the '+r.n+' remaining cases, '+s.missing+' lacked outcomes. '+s.standard+' of '+done+' completed cases received standard terms.'],
- ['Should this pattern go forward?','The reviewer received the isolated outcomes, overlap count and referral rule summary. The recorded policy allowed expert review.','Qwen chose to submit “'+r.title+'” for verification. It could also block the proposal or abstain.'],
- ['Do the numbers hold up?','Software rechecked the rule path, outcomes and overlaps. The text question led to manual review by default. Only isolated standard outcomes count toward this estimate.',s.standard+' possible conversions ÷ 972 eligible applications = up to +'+r.pp+' percentage points of straight-through processing. This assumes every selected case converts. No new rule was tested.'],
- ['Would you test a new option?','Consider adding “'+r.title+'” as a dedicated answer. Keep ambiguous answers and other risk triggers on their existing paths.','Current path: Other → free text → manual review. Proposed test: dedicated answer → eligibility checks → manual review for exceptions.']];
- const [q,body,result]=stages[step];
- el('card').innerHTML='<small>Step '+(step+1)+' of 5 · '+roles[step]+' · '+(t?'Recorded AI choice · '+t.seconds+' s':step===3?'Software check':'Simulated review')+'</small><h2>'+q+'</h2><p>'+body+'</p><div class="result">'+result+'</div>'+
- (t?'<details><summary>What could Qwen choose?</summary>'+t.options.map(x=>'<div>'+(x===t.choice?'✓ <b>'+x+'</b>':'○ '+x)+'</div>').join('')+'</details>':'')+
+ ['Which rule should we investigate?','Count referrals by rule · 11 rules returned.',idx?'The brief prioritises activity. Qwen selected its 78 referrals over occupation’s 140.':'Occupation led with 140 referrals, ahead of activity with 78. Qwen selected occupation.',idx?'Search activity answers for recurring descriptions.':'Search occupation answers for recurring descriptions.'],
+ ['Which answer keeps coming up?','Group repeated answers, then check outcomes for cases with only this trigger.','Qwen picked the largest numbered group. It matched “'+r.title+'” in '+r.total+' cases.',s.standard+' of '+done+' completed isolated cases received standard terms. '+s.missing+' outcomes were missing and '+(r.total-r.n)+' cases had other triggers.'],
+ ['Should the pattern go forward?','Read the questionnaire rule and check the supplied review policy.','The lookup found '+(idx?'one rule version with a referral step.':'two rule versions with referral steps.')+' The policy allowed expert review.','Qwen submitted “'+r.title+'” for independent checks. No change was approved.'],
+ ['Do the numbers hold up?','Recheck outcomes, the rule path, other triggers and the impact calculation.','The free-text answer defaults to referral. Only '+s.standard+' cases with a single trigger and a standard decision count.',s.standard+' ÷ 972 eligible applications gives a historical ceiling of +'+r.pp+' percentage points of straight-through processing. No amended rule was tested.'],
+ ['Would you test a new option?','Consider adding “'+r.title+'” as a dedicated answer. Keep ambiguous answers and other risk triggers on their existing paths.','Up to '+r.pp+' percentage points of additional automation if all '+s.standard+' eligible cases convert. Historical estimate only.','']];
+ const [q,body,result,handoff]=stages[step];
+ const tools=['E001 · referral_distribution','E002 · recurring_text, E003 · cohort_outcomes','E004 · rule_definition','E005–E012 · cohort_outcomes (twice), rule_definition, questionnaire, overlapping_referrals, candidate_stp_impact, recurring_text, candidate_stp_impact'];
+ el('card').innerHTML='<div id="meter"><div id="fill"></div></div><small>'+roles[step]+' · '+(t?'Recorded AI choice · '+t.seconds+' s':step===3?'Software verification':'Simulated review')+'</small><h2>'+q+'</h2>'+
+ (step===4?'<p>'+body+'</p><div class="result">'+result+'</div>':[body,result,handoff].map((x,i)=>'<div class="beat"><b>'+['Tool call','Discovery','To '+roles[step+1]+' →'][i]+'</b><span data-copy="'+encodeURIComponent(x)+'"></span></div>').join('')+'<details><summary>Inspect recorded tool calls'+(t?' and AI choices':'')+'</summary><p>'+tools[step]+'</p>'+(t?t.options.map(x=>'<div>'+(x===t.choice?'✓ <b>'+x+'</b>':'○ '+x)+'</div>').join(''):'')+'</details>')+
  (step===4?'<label><input id="policy" type="checkbox" '+(blocked?'checked':'')+' onchange="policy(this.checked)"> Simulate mandatory manual review</label>'+(blocked?'<p class="result warn">Blocked by policy. Keep manual review for every case.</p>':'<div class="choices"><button onclick="decide(1)">Request historical testing</button><button onclick="decide(2)">Reject proposal</button></div>')+(decision?'<p>'+(decision===1?'Testing requested.':'Proposal rejected.')+' Simulation only. No rules changed.</p>':''):'')+
- '<div class="row rule"><button '+(step?'':'disabled')+' onclick="move('+(step-1)+')">← Back</button><button class="primary" onclick="move('+((step+1)%5)+')">'+(step===4?'Replay from start':'Next · '+roles[step+1]+' →')+'</button></div>';
- renderAnswer()
+ '<div class="row rule"><button '+(step?'':'disabled')+' onclick="move('+(step-1)+')">← Back</button><button class="primary" onclick="'+(step===4?'choose(idx)':'move('+(step+1)+')')+'">'+(step===4?'Replay from start':'Next · '+roles[step+1]+' →')+'</button></div>';
+ renderAnswer();reveal();paint()
+}
+function reveal(){
+ document.querySelectorAll('.beat').forEach((row,i)=>{
+  row.className='beat '+(phase===i?'active':phase<i?'future':'');
+  const span=row.querySelector('span');span.textContent=phase>=i?decodeURIComponent(span.dataset.copy):i===1?'Waiting for the result…':'Waiting for the handoff…'
+ })
 }
 el('scores').innerHTML=data.scores.map(r=>'<tr><td>'+r.mode+' / '+r.brief+'</td><td>'+r.correct+'/2</td><td>'+r.calls+'</td><td>'+r.tokens+'</td><td>'+r.seconds+'</td></tr>').join('');
-render()
+render();setInterval(tick,60)
 </script></html>
